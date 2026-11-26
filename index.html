@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Адвент FWL · 24 окошка до Рождества</title>
+<meta name="description" content="24 маленьких задания на декабрь от клуба Fit with Love">
+<meta property="og:title" content="Адвент FWL · 24 окошка до Рождества">
+<meta property="og:description" content="Каждый день — маленькое задание на 5–10 минут ✨">
+<meta property="og:image" content="https://polinkalinka.github.io/fwl-advent/og.png">
+<meta property="og:url" content="https://polinkalinka.github.io/fwl-advent/">
+<meta property="og:type" content="website">
+<style>body{margin:0}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: шапка с ёлкой и счётчиком → сетка 24 окошек → панель задания дня */
+:root{
+  --bg:#FBF7F3; --surface:#FFFFFF; --ink:#2E2024; --muted:#8B7579;
+  --accent:#8E3348; --accent-deep:#7A2C3E; --soft:#F7E8E8; --line:#EADBD8;
+  --pine:#2F5D4A; --gold:#C9A24B; --locked:#F1EAE6;
+  --display:'Playfair Display',Georgia,serif; --body:'Montserrat',system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1E1618; --surface:#2A1F22; --ink:#F4ECEA; --muted:#B7A3A7;
+  --accent:#D0657F; --accent-deep:#E07B93; --soft:#3A2629; --line:#433034;
+  --pine:#6FA88C; --gold:#E0BE6A; --locked:#2F2427; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1E1618; --surface:#2A1F22; --ink:#F4ECEA; --muted:#B7A3A7;
+  --accent:#D0657F; --accent-deep:#E07B93; --soft:#3A2629; --line:#433034;
+  --pine:#6FA88C; --gold:#E0BE6A; --locked:#2F2427; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(30px,6vw,44px);line-height:1.05;margin:6px 0 8px;text-wrap:balance}
+h1 em{color:var(--accent);font-style:italic}
+.lead{color:var(--muted);margin:0;max-width:46ch}
+.progress{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.count b{color:var(--ink);font-size:18px}
+.tree{width:150px;height:auto}
+.tree .orn{transition:fill .35s,opacity .35s}
+@media (max-width:560px){header{grid-template-columns:1fr}.tree{justify-self:center;width:130px}}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+@media (max-width:640px){.grid{grid-template-columns:repeat(4,1fr)}}
+.cell{position:relative;aspect-ratio:1/1;border-radius:14px;border:1px solid var(--line);background:var(--surface);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:inherit;color:var(--ink);padding:4px}
+.cell .num{font-family:var(--display);font-size:clamp(22px,4.5vw,30px);line-height:1}
+.cell .mon{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cell.locked{background:var(--locked);color:var(--muted);cursor:not-allowed}
+.cell.locked .num{opacity:.55}
+.cell.today{border:2px solid var(--accent);box-shadow:0 0 0 4px var(--soft)}
+.cell.done{background:var(--accent);border-color:var(--accent);color:#fff}
+.cell.done .mon{color:#fff;opacity:.85}
+.cell.done::after{content:"✓";position:absolute;top:6px;right:9px;font-size:13px;font-weight:700}
+.cell.sel{outline:2px solid var(--ink);outline-offset:2px}
+.cell:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.panel .day{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.panel h2{font-family:var(--display);font-weight:600;font-size:26px;line-height:1.15;margin:0;text-wrap:balance}
+.panel p{margin:0;max-width:62ch}
+.tag{display:inline-flex;align-self:flex-start;gap:6px;align-items:center;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--accent-deep)}
+.report{font-size:14px;color:var(--muted)}
+.report b{color:var(--ink)}
+.btn{align-self:flex-start;font:inherit;font-weight:600;font-size:15px;border:0;border-radius:12px;padding:12px 20px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.note{font-size:13px;color:var(--muted);background:var(--soft);border-radius:14px;padding:14px 16px}
+.note b{color:var(--ink)}
+.empty{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head><body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">Fit with Love · декабрь</div>
+      <h1>Адвент <em>FWL</em></h1>
+      <p class="lead">24 окошка до Рождества. Каждый день открывается одно маленькое задание на 5–10 минут. Мы ничего не отнимаем у праздника, только добавляем себе заботы.</p>
+      <div class="progress">
+        <div class="bar"><span id="bar"></span></div>
+        <div class="count"><b id="cnt">0</b> из 24 выполнено · ёлка наряжена на <span id="pct">0</span>%</div>
+      </div>
+    </div>
+    <svg class="tree" viewBox="0 0 120 150" aria-label="Ёлка: игрушки загораются за каждое выполненное задание">
+      <polygon points="60,6 64,15 74,15 66,21 69,30 60,24 51,30 54,21 46,15 56,15" fill="var(--gold)"/>
+      <polygon points="60,22 98,70 22,70" fill="var(--pine)"/>
+      <polygon points="60,48 108,106 12,106" fill="var(--pine)"/>
+      <polygon points="60,80 116,138 4,138" fill="var(--pine)"/>
+      <rect x="52" y="138" width="16" height="10" rx="2" fill="var(--accent-deep)"/>
+      <g id="orns"></g>
+    </svg>
+  </header>
+
+  <div class="grid" id="grid" role="list" aria-label="Окошки адвента"></div>
+
+  <section class="panel" id="panel" aria-live="polite"></section>
+
+  <div class="note">
+    <b>Как участвовать.</b> Открывай окошко дня, выполняй задание и выкладывай отчёт в тему «Челленджи месяца» в клубе. Потом жми «Выполнила» здесь, и на ёлке загорится игрушка.
+    Пропустила день? Прошлые окошки остаются открытыми, их можно догнать.<br><br>
+    <b>24 декабря</b> сделай скриншот этой страницы и пришли Нелли. Каждая, кто выполнил все 24 окошка из 24, получает 🎁 новогодний сертификат −50% на первый месяц в FWL для подруги, мамы или сестры — чтобы положить его под ёлку, и приглашение на закрытую пижамную тренировку, где мы вместе встретим новый год 🎄<br><br>
+    Отметки хранятся в этом браузере на этом телефоне. Открывай страницу всегда с одного устройства.
+  </div>
+</div>
+
+<script>
+const TASKS=[
+ ["Список желаний для тела","Напиши три вещи, которые хочешь чувствовать в теле к 31 декабря. Не «похудеть», а ощущения: лёгкость, сила, спокойствие после еды.","фото списка","голова"],
+ ["Ёлочка на тарелке","Добавь в обед что-то зелёное: огурец, брокколи, шпинат, зелень, горошек. Чем зеленее, тем праздничнее.","фото тарелки","еда"],
+ ["20 приседаний под песню","Включи любимую новогоднюю песню и сделай 20 приседаний. Можно частями, пока играет.","галочка в чате","движение"],
+ ["Вода до кофе","Сегодня первый напиток дня — стакан воды. Кофе потом, сколько хочешь.","галочка в чате","еда"],
+ ["Снежная прогулка","20 минут пешком на улице. Сфотографируй что-нибудь красивое по дороге.","фото с прогулки","движение"],
+ ["Белковый завтрак","Собери завтрак, где 20+ грамм белка: яйца, творог, греческий йогурт, сырники. Подсказки — в гайде про белок.","фото завтрака","еда"],
+ ["Спать до 23:00","Ляг спать до 23:00. Телефон — за 20 минут до сна в другой угол комнаты.","скрин времени или галочка","сон"],
+ ["Мандариновый перекус","Мандарин + белок: творог, йогурт или кусочек сыра. Новогодний вкус и сытость до ужина.","фото перекуса","еда"],
+ ["Растяжка перед сном","10 минут лёгкой растяжки перед сном: спина, бёдра, шея.","галочка в чате","движение"],
+ ["Письмо из января","Напиши три строки себе от себя из января: «я встретила новый год и…»","фото письма","голова"],
+ ["+2 000 шагов","Добавь 2 000 шагов к обычному дню: выйди на остановку раньше, дойди до магазина пешком.","скрин шагов","движение"],
+ ["Праздничное блюдо по-нашему","Приготовь одно праздничное блюдо, где есть белок и овощи. Можно новогодний салат в нашей версии.","фото блюда","еда"],
+ ["Ягодичный мостик","3 подхода по 15 ягодичных мостиков. Сними 10 секунд, если хочешь, чтобы Нелли посмотрела технику.","видео или галочка","движение"],
+ ["Замени сладкий напиток","Сегодня каждый сладкий напиток заменяем: газировка без сахара, чай, вода с лимоном.","галочка в чате","еда"],
+ ["Похвали себя","Напиши в чат три вещи, которые получились у тебя за эти две недели. Маленькие тоже считаются.","сообщение в чат","голова"],
+ ["План на праздничный стол","Представь ближайший праздник или корпоратив и напиши, что положишь на тарелку первым (подсказка: белок и овощи).","текст в чат","еда"],
+ ["10 минут без телефона","10 минут на воздухе или у окна без телефона. Просто подыши и посмотри вокруг.","галочка в чате","голова"],
+ ["Новый белковый продукт","Купи и попробуй белковый продукт, который раньше не ела: тунец, нут, моцарелла, кефир, индейка.","фото продукта","еда"],
+ ["Танцуй одну песню","Включи любую новогоднюю песню и протанцуй её целиком. Никто не смотрит 💃","галочка в чате","движение"],
+ ["Холодильник к праздникам","Загляни в холодильник и составь список того, что докупишь полезного к праздникам.","фото списка","еда"],
+ ["Планка","3 подхода планки по 30 секунд. Можно с колен.","галочка в чате","движение"],
+ ["Тарелка FWL","Собери ужин по тарелке FWL: половина — овощи, четверть — белок, четверть — гарнир.","фото тарелки","еда"],
+ ["Позови кого-то с собой","Позови подругу, маму или сестру на прогулку или тренировку вместе.","фото или галочка","движение"],
+ ["Итоги декабря","Напиши, что ты добавила себе за этот месяц и чем гордишься. И сделай скриншот этой страницы для Нелли 🎄","текст в чат + скриншот","голова"]
+];
+const KEY="fwl-advent-2026";
+const DEMO=location.hash==="#demo";
+let done={}; try{done=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){done={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+function today(){const n=new Date();return n.getFullYear()===2026&&n.getMonth()===11?n.getDate():(n.getFullYear()>2026?25:0)}
+const T=today();
+function isOpen(d){return DEMO||d<=T}
+let sel=DEMO?1:Math.min(Math.max(T,1),24);
+
+const ORN=[[60,38],[50,52],[70,52],[42,64],[60,62],[78,64],[36,80],[52,78],[68,78],[84,80],[28,94],[46,92],[60,96],[74,92],[92,94],[22,112],[38,110],[54,114],[66,114],[82,110],[98,112],[30,128],[60,128],[90,128]];
+const g=document.getElementById("orns");
+ORN.forEach(([x,y],i)=>{const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("r",4.2);c.setAttribute("class","orn");c.id="o"+(i+1);g.appendChild(c)});
+
+const grid=document.getElementById("grid");
+for(let d=1;d<=24;d++){const b=document.createElement("button");b.className="cell";b.id="c"+d;b.setAttribute("role","listitem");
+  b.innerHTML='<span class="num">'+d+'</span><span class="mon">дек</span>';
+  b.addEventListener("click",()=>{if(!isOpen(d))return;sel=d;render()});grid.appendChild(b)}
+
+function render(){
+  let n=0;
+  for(let d=1;d<=24;d++){const b=document.getElementById("c"+d);const o=isOpen(d);const dn=!!done[d];if(dn)n++;
+    b.className="cell"+(o?"":" locked")+(dn?" done":"")+(d===T&&!DEMO?" today":"")+(d===sel&&o?" sel":"");
+    b.setAttribute("aria-label",d+" декабря"+(o?(dn?", выполнено":", открыто"):", ещё закрыто"));
+    const orn=document.getElementById("o"+d);orn.setAttribute("fill",dn?(d%3===0?"var(--gold)":d%3===1?"#ffffff":"var(--accent)"):"rgba(255,255,255,.18)");}
+  document.getElementById("cnt").textContent=n;
+  document.getElementById("pct").textContent=Math.round(n/24*100);
+  document.getElementById("bar").style.width=(n/24*100)+"%";
+  const p=document.getElementById("panel");
+  if(!isOpen(sel)||sel<1){p.innerHTML='<div class="day">скоро</div><h2>Первое окошко откроется 1 декабря</h2><p class="empty">Каждое утро здесь будет новое задание. Сохрани страницу, чтобы не потерять.</p>';return}
+  const [t,txt,rep,cat]=TASKS[sel-1];const dn=!!done[sel];
+  p.innerHTML='<div class="day">'+sel+' декабря · окошко '+sel+' из 24</div><h2></h2><span class="tag"></span><p class="txt"></p><p class="report">Отчёт: <b></b> в тему «Челленджи месяца»</p>';
+  p.querySelector("h2").textContent=t;p.querySelector(".tag").textContent=cat;p.querySelector(".txt").textContent=txt;p.querySelector(".report b").textContent=rep;
+  const b=document.createElement("button");b.className="btn"+(dn?" ghost":"");b.id="toggle";
+  b.textContent=dn?"Выполнено ✓ (отменить)":"Выполнила";
+  b.addEventListener("click",()=>{if(done[sel])delete done[sel];else done[sel]=true;save();render();document.getElementById("toggle").focus()});
+  p.appendChild(b);
+}
+render();
+</script>
+
+</body></html>
